@@ -1,0 +1,7 @@
+Substation Alpha - Equipment Schedule
+Revision: B
+TRF-1 Power transformer 220 kV, 2500 A
+CB-101 Circuit breaker 110 kV, 3150 A
+DS-201 Disconnector 220 kV, 2000 A
+CT-501 Current transformer, ratio 2000/1
+ES-601 Earthing switch 245 kV, clearance 3.8 m

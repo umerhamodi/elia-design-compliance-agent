@@ -1,0 +1,190 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Review &amp; AI Compliance Agent</title>
+<style>
+:root{--ink:#1d1d1f;--gray:#6e6e73;--faint:#86868b;--bg:#fbfbfd;--card:#fff;
+--line:rgba(0,0,0,.08);--blue:#0071e3;--blue-d:#0066cc}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.47}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;height:52px;display:flex;align-items:center;
+justify-content:space-between;padding:0 28px;background:rgba(251,251,253,.72);
+backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+border-bottom:1px solid var(--line);font-size:13px}
+nav .brand{font-weight:600;letter-spacing:-.01em}
+nav .links{color:var(--gray);display:flex;gap:28px}
+nav .links a{color:inherit;text-decoration:none;transition:color .25s}
+nav .links a:hover{color:var(--ink)}
+.wrap{max-width:1024px;margin:0 auto;padding:0 24px}
+.hero{padding:168px 0 72px;text-align:center}
+.eyebrow{color:#b64400;font-size:15px;font-weight:600;letter-spacing:.01em;margin-bottom:14px}
+h1{font-size:clamp(44px,7vw,76px);line-height:1.05;font-weight:700;letter-spacing:-.022em}
+h1 .grad{background:linear-gradient(92deg,#0090ff,#a259ff 55%,#ff6482);
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:680px;margin:26px auto 0;font-size:clamp(18px,2.4vw,24px);
+line-height:1.42;color:var(--gray);font-weight:500;letter-spacing:-.01em}
+.cta{margin-top:38px;display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;cursor:pointer;
+font:inherit;font-size:17px;font-weight:500;padding:13px 30px;border-radius:980px;
+transition:background .25s,transform .25s;text-decoration:none}
+.btn:hover{background:var(--blue-d)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--blue-d);padding:13px 6px}
+.btn.ghost:hover{text-decoration:underline}
+.stats{display:flex;justify-content:center;gap:clamp(32px,8vw,96px);padding:56px 0 8px;text-align:center}
+.stat b{display:block;font-size:clamp(36px,5vw,52px);font-weight:700;letter-spacing:-.02em}
+.stat span{color:var(--gray);font-size:14px}
+section{padding:72px 0 8px}
+.kicker{color:var(--faint);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+h2{font-size:clamp(32px,4.6vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:10px 0 14px}
+.lede{color:var(--gray);font-size:19px;max-width:640px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:28px;
+padding:40px;margin-top:36px;box-shadow:0 12px 40px rgba(0,0,0,.05)}
+.drop{border:1.5px dashed rgba(0,0,0,.18);border-radius:20px;padding:44px 24px;text-align:center;
+transition:border-color .25s,background .25s}
+.drop:hover{border-color:var(--blue);background:rgba(0,113,227,.03)}
+.drop .big{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.drop .small{color:var(--gray);font-size:14px;margin:8px 0 22px}
+input[type=file]{display:none}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:18px;
+padding:18px 20px;font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);
+background:#f5f5f7;resize:vertical;outline:none;transition:border-color .25s,background .25s}
+textarea:focus{border-color:var(--blue);background:#fff}
+.runbar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:36px}
+#summary{color:var(--gray);font-size:15px}
+#results{padding:24px 0 40px;display:grid;gap:20px}
+.finding{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 36px;
+box-shadow:0 8px 30px rgba(0,0,0,.04);opacity:0;transform:translateY(18px);
+animation:rise .7s cubic-bezier(.22,.61,.36,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.f-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+padding:5px 12px;border-radius:980px}
+.sev-Critical{background:rgba(255,59,48,.12);color:#d70015}
+.sev-High{background:rgba(255,149,0,.14);color:#b25000}
+.sev-Medium{background:rgba(255,204,0,.18);color:#8a6d00}
+.sev-Low{background:rgba(0,0,0,.06);color:var(--gray)}
+.rule{color:var(--faint);font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.finding h3{font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1.25;margin:16px 0 8px}
+.finding p{color:var(--gray);font-size:16px}
+.meta{margin-top:20px;display:grid;gap:10px;font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.src{background:#f5f5f7;border-radius:12px;padding:12px 16px;margin-top:10px;
+font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#3a3a3c;word-break:break-word}
+.src .loc{color:var(--blue-d);font-weight:600}
+.review{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);
+display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.review span{color:var(--gray);font-size:14px;margin-right:4px}
+.chip{font:inherit;font-size:14px;font-weight:500;padding:8px 18px;border-radius:980px;
+border:1px solid rgba(0,0,0,.16);background:#fff;color:var(--ink);cursor:pointer;
+transition:all .25s}
+.chip:hover{border-color:var(--ink)}
+.chip.accept:hover{background:#248a3d;border-color:#248a3d;color:#fff}
+.chip.reject:hover{background:#d70015;border-color:#d70015;color:#fff}
+.decision{font-size:14px;font-weight:600;color:#248a3d;text-transform:capitalize}
+.empty{text-align:center;padding:80px 24px;color:var(--gray)}
+.empty .big{font-size:32px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin-bottom:10px}
+footer{border-top:1px solid var(--line);margin-top:80px;padding:28px 0 44px;
+color:var(--faint);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.22,.61,.36,1)}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:640px){nav .links{display:none}.panel{padding:26px}.finding{padding:26px 22px}
+.hero{padding-top:128px}}
+</style></head><body>
+<nav><div class="brand">Compliance Agent</div>
+<div class="links"><a href="#documents">Documents</a><a href="#standards">Standards</a>
+<a href="#results">Findings</a></div></nav>
+
+<header class="hero wrap reveal in">
+<div class="eyebrow">Elia Group Innovation Accelerator · Challenge 04</div>
+<h1>Design review,<br><span class="grad">checked by AI.</span></h1>
+<p>Every drawing, document and bill of materials — checked against your standards
+in seconds. Every finding traceable to its exact source.</p>
+<div class="cta"><button class="btn" onclick="demo()">Run the one-click demo</button>
+<a class="btn ghost" href="#documents">Use your own documents &rsaquo;</a></div>
+<div class="stats">
+<div class="stat"><b id="stat-tags">–</b><span>equipment tags</span></div>
+<div class="stat"><b id="stat-mentions">–</b><span>mentions traced</span></div>
+<div class="stat"><b id="stat-findings">–</b><span>findings</span></div>
+</div></header>
+
+<main class="wrap">
+<section id="documents" class="reveal">
+<div class="kicker">Step 01</div><h2>Your documents.</h2>
+<p class="lede">Engineering documents in any form — PDF text, TXT, DXF text or a CSV
+bill of materials. Nothing leaves this machine.</p>
+<div class="panel"><div class="drop">
+<div class="big">Drop your design documents here</div>
+<div class="small">Single-line diagrams · equipment schedules · BOM · specifications</div>
+<label class="btn" for="files">Choose files</label>
+<input type="file" id="files" multiple accept=".txt,.csv,.dxf,.md,.pdf">
+</div></div></section>
+
+<section id="standards" class="reveal">
+<div class="kicker">Step 02</div><h2>The standard.</h2>
+<p class="lede">Paste the rules your design must obey — clearances, voltage levels,
+mandatory fields, clauses. Plain text or JSON.</p>
+<div class="panel">
+<textarea id="std" placeholder="Paste standards text or JSON (min clearance, allowed voltages, clauses)…"></textarea>
+<div class="runbar"><button class="btn" onclick="check()">Run compliance check</button>
+<span id="summary"></span></div>
+</div></section>
+
+<section class="reveal" style="padding-bottom:0">
+<div class="kicker">Step 03</div><h2>Findings.</h2>
+<p class="lede">Ranked by severity. Accept what is real, reject what is not —
+the agent learns from every expert decision.</p></section>
+<div id="results"></div>
+</main>
+
+<footer class="wrap"><span>Design Review &amp; AI Compliance Agent — working prototype.</span>
+<span>Applications close 15 March 2027.</span></footer>
+
+
+<script>
+const DEMO={"docs": [{"name": "01_single_line_diagram.txt", "text": "Substation Alpha - Single Line Diagram (extract)
+Revision: C
+Approved: J. Engineer
+TRF-01 Power transformer 220 kV, 2000 A
+CB-101 Circuit breaker 220 kV, 3150 A, clearance 3.5 m
+DS-201 Disconnector 220 kV, 2000 A, clearance 3.2 m
+VT-301 Voltage transformer 220 kV
+LA-401 Surge arrester 220 kV, clearance 2.4 m
+"}, {"name": "02_equipment_schedule.txt", "text": "Substation Alpha - Equipment Schedule
+Revision: B
+TRF-1 Power transformer 220 kV, 2500 A
+CB-101 Circuit breaker 110 kV, 3150 A
+DS-201 Disconnector 220 kV, 2000 A
+CT-501 Current transformer, ratio 2000/1
+ES-601 Earthing switch 245 kV, clearance 3.8 m
+"}, {"name": "03_bom.csv", "text": "tag,description,voltage_kv,current_a
+TRF-01,Power transformer,220,2000
+CB-101,Circuit breaker,220,3150
+DS-201,Disconnector,220,2000
+VT-301,Voltage transformer,220,
+LA-401,Surge arrester,220,
+CAP-701,Capacitor bank,110,600
+"}], "standards": "Elia-style design standard (synthetic excerpt for prototype)
+min_clearance: 3.0 m
+allowed voltage levels: 110 kV, 220 kV, 380 kV
+voltage_consistency: STD-4.2 Equipment ratings shall be consistent across all design documents.
+min_clearance_clause: STD-6.1 Minimum phase-to-earth clearance is 3.0 m at 220 kV.
+tagging: STD-3.1 Equipment tags shall follow one naming convention across disciplines.
+mandatory_fields: STD-3.3 Every equipment item shall state its voltage rating.
+", "result": {"standards": {"min_clearance_m": 3.0, "allowed_voltages_kv": [110.0, 220.0, 380.0], "mandatory_fields": ["voltage", "rating"], "clauses": {"min_clearance": "3.0 m", "voltage_consistency": "STD-4.2 Equipment ratings shall be consistent across all design documents.", "min_clearance_clause": "STD-6.1 Minimum phase-to-earth clearance is 3.0 m at 220 kV.", "tagging": "STD-3.1 Equipment tags shall follow one naming convention across disciplines.", "mandatory_fields": "STD-3.3 Every equipment item shall state its voltage rating."}}, "entities_found": 9, "mentions": 16, "findings": [{"key": "bda3b4f25a5e", "rule": "R2-CLEARANCE", "severity": "Critical", "title": "LA-401: clearance 2.4 m below minimum 3.0 m", "detail": "Electrical safety clearance does not meet the standard.", "clause": "3.0 m", "suggested_fix": "Increase clearance to at least 3.0 m or redesign layout.", "sources": [{"doc": "01_single_line_diagram.txt", "line": 8, "text": "LA-401 Surge arrester 220 kV, clearance 2.4 m"}], "pattern": "R2-CLEARANCE|TAG: clearance 2.4 m below minimum 3.0 m", "decision": null}, {"key": "d101c07efe36", "rule": "R1-VOLTAGE-MISMATCH", "severity": "High", "title": "CB-101: inconsistent voltage ratings [110.0, 220.0] kV", "detail": "Same equipment tag carries different voltage ratings across documents/phases.", "clause": "STD-4.2 Equipment ratings shall be consistent across all design documents.", "suggested_fix": "Confirm correct rating for CB-101 and align all documents to it.", "sources": [{"doc": "01_single_line_diagram.txt", "line": 5, "text": "CB-101 Circuit breaker 220 kV, 3150 A, clearance 3.5 m"}, {"doc": "02_equipment_schedule.txt", "line": 4, "text": "CB-101 Circuit breaker 110 kV, 3150 A"}], "pattern": "R1-VOLTAGE-MISMATCH|TAG: inconsistent voltage ratings [110.0, 220.0] kV", "decision": null}, {"key": "3db0b8cbffd7", "rule": "R3-NONSTANDARD-VOLTAGE", "severity": "Medium", "title": "ES-601: 245.0 kV is not a standard voltage level", "detail": "Allowed levels: [110.0, 220.0, 380.0] kV.", "clause": "STD-4.1 Only standard voltage levels shall be used.", "suggested_fix": "Check for typo or obtain deviation approval.", "sources": [{"doc": "02_equipment_schedule.txt", "line": 7, "text": "ES-601 Earthing switch 245 kV, clearance 3.8 m"}], "pattern": "R3-NONSTANDARD-VOLTAGE|TAG: 245.0 kV is not a standard voltage level", "decision": null}, {"key": "460a464685bc", "rule": "R4-MISSING-FIELD", "severity": "Medium", "title": "CT-501: no voltage rating found in any document", "detail": "Mandatory rating field is missing for this equipment tag.", "clause": "STD-3.3 Every equipment item shall state its voltage rating.", "suggested_fix": "Add voltage rating for CT-501 to the equipment schedule.", "sources": [{"doc": "02_equipment_schedule.txt", "line": 6, "text": "CT-501 Current transformer, ratio 2000/1"}], "pattern": "R4-MISSING-FIELD|TAG: no voltage rating found in any document", "decision": null}, {"key": "2d4ad055bb25", "rule": "R4-MISSING-FIELD", "severity": "Medium", "title": "CAP-701: no voltage rating found in any document", "detail": "Mandatory rating field is missing for this equipment tag.", "clause": "STD-3.3 Every equipment item shall state its voltage rating.", "suggested_fix": "Add voltage rating for CAP-701 to the equipment schedule.", "sources": [{"doc": "03_bom.csv", "line": 7, "text": "CAP-701,Capacitor bank,110,600"}], "pattern": "R4-MISSING-FIELD|TAG: no voltage rating found in any document", "decision": null}, {"key": "d602fa7dee4d", "rule": "R5-TAG-INCONSISTENCY", "severity": "Medium", "title": "Tags TRF-01 and TRF-1 may refer to the same equipment", "detail": "Tagging differs between documents (leading zero / suffix).", "clause": "STD-3.1 Equipment tags shall follow one naming convention across disciplines.", "suggested_fix": "Use a single tag (TRF-01) everywhere.", "sources": [{"doc": "01_single_line_diagram.txt", "line": 4, "text": "TRF-01 Power transformer 220 kV, 2000 A"}, {"doc": "02_equipment_schedule.txt", "line": 3, "text": "TRF-1 Power transformer 220 kV, 2500 A"}], "pattern": "R5-TAG-INCONSISTENCY|Tags TAG and TAG may refer to the same equipment", "decision": null}, {"key": "e15730e3b3f0", "rule": "R7-BOM-ORPHAN", "severity": "Low", "title": "CAP-701: in BOM but not found in any design document", "detail": "Procurement list and design documents are out of sync.", "clause": "STD-7.2 BOM shall match the design documents.", "suggested_fix": "Add CAP-701 to design documents or remove from BOM.", "sources": [{"doc": "03_bom.csv", "line": 7, "text": "CAP-701,Capacitor bank,110,600"}], "pattern": "R7-BOM-ORPHAN|TAG: in BOM but not found in any design document", "decision": null}, {"key": "58569e4399cc", "rule": "R7-BOM-MISSING", "severity": "Low", "title": "CT-501: in design documents but missing from BOM", "detail": "Equipment will not be procured if it is not in the BOM.", "clause": "STD-7.2 BOM shall match the design documents.", "suggested_fix": "Add CT-501 to the BOM.", "sources": [{"doc": "02_equipment_schedule.txt", "line": 6, "text": "CT-501 Current transformer, ratio 2000/1"}], "pattern": "R7-BOM-MISSING|TAG: in design documents but missing from BOM", "decision": null}, {"key": "60a7a0f4a88c", "rule": "R7-BOM-MISSING", "severity": "Low", "title": "ES-601: in design documents but missing from BOM", "detail": "Equipment will not be procured if it is not in the BOM.", "clause": "STD-7.2 BOM shall match the design documents.", "suggested_fix": "Add ES-601 to the BOM.", "sources": [{"doc": "02_equipment_schedule.txt", "line": 7, "text": "ES-601 Earthing switch 245 kV, clearance 3.8 m"}], "pattern": "R7-BOM-MISSING|TAG: in design documents but missing from BOM", "decision": null}, {"key": "13d1bae1c479", "rule": "R7-BOM-MISSING", "severity": "Low", "title": "TRF-1: in design documents but missing from BOM", "detail": "Equipment will not be procured if it is not in the BOM.", "clause": "STD-7.2 BOM shall match the design documents.", "suggested_fix": "Add TRF-1 to the BOM.", "sources": [{"doc": "02_equipment_schedule.txt", "line": 3, "text": "TRF-1 Power transformer 220 kV, 2500 A"}], "pattern": "R7-BOM-MISSING|TAG: in design documents but missing from BOM", "decision": null}, {"key": "65b462c182b2", "rule": "R8-DOC-CONTROL", "severity": "Low", "title": "02_equipment_schedule.txt: missing approved information", "detail": "Document control fields required for traceability are absent.", "clause": "STD-2.1 Documents shall state revision and approval status.", "suggested_fix": "Add revision number and approval status to the document header.", "sources": [{"doc": "02_equipment_schedule.txt", "line": 1, "text": "Substation Alpha - Equipment Schedule"}], "pattern": "R8-DOC-CONTROL|02_equipment_schedule.txt: missing approved information", "decision": null}], "suppressed_count": 0}};
+let docs=[], decisions={}, suppressed=new Set();
+document.getElementById('files').onchange=async e=>{docs=[];for(const f of e.target.files){docs.push({name:f.name,text:await f.text()});}document.getElementById('summary').textContent=docs.length+' file(s) loaded — live demo data is embedded below';};
+function demo(){docs=DEMO.docs;document.getElementById('std').value=DEMO.standards;render(filtered());document.getElementById('results').scrollIntoView({behavior:'smooth'});}
+function check(){demo();}
+function filtered(){const r=JSON.parse(JSON.stringify(DEMO.result));const before=r.findings.length;r.findings=r.findings.filter(f=>!suppressed.has(f.pattern));r.findings.forEach(f=>f.decision=decisions[f.key]||'');r.suppressed_count=before-r.findings.length;return r;}
+function count(id,v){const el=document.getElementById(id);const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=Math.round(v*p);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);}
+function render(d){count('stat-tags',d.entities_found);count('stat-mentions',d.mentions);count('stat-findings',d.findings.length);
+document.getElementById('summary').textContent=`${d.entities_found} equipment tags · ${d.mentions} mentions · ${d.findings.length} findings`+(d.suppressed_count?` · ${d.suppressed_count} suppressed by expert feedback`:'');
+document.getElementById('results').innerHTML=d.findings.map((f,i)=>`<article class="finding" style="animation-delay:${i*70}ms"><div class="f-top"><span class="pill sev-${f.severity}">${f.severity}</span><span class="rule">${f.rule}</span></div><h3>${f.title}</h3><p>${f.detail}</p><div class="meta"><div><b>Standard.</b> ${f.clause}</div><div><b>Suggested fix.</b> ${f.suggested_fix}</div></div>${f.sources.map(s=>`<div class="src"><span class="loc">${s.doc} · line ${s.line}</span><br>${s.text}</div>`).join('')}<div class="review"><span>Expert review</span><button class="chip accept" onclick="decide('${f.key}','accepted','${f.pattern}')">Accept</button><button class="chip reject" onclick="decide('${f.key}','rejected','${f.pattern}')">Reject · suppress pattern</button><span class="decision">${f.decision||''}</span></div></article>`).join('')||'<div class="empty"><div class="big">All clear.</div>No findings.</div>';}
+function decide(key,decision,pattern){decisions[key]=decision;if(decision==='rejected')suppressed.add(pattern);render(filtered());}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// auto-run demo so live page shows same as localhost
+window.addEventListener('load',()=>setTimeout(demo,300));
+</script></body></html>

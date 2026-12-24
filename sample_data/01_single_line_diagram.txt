@@ -1,0 +1,8 @@
+Substation Alpha - Single Line Diagram (extract)
+Revision: C
+Approved: J. Engineer
+TRF-01 Power transformer 220 kV, 2000 A
+CB-101 Circuit breaker 220 kV, 3150 A, clearance 3.5 m
+DS-201 Disconnector 220 kV, 2000 A, clearance 3.2 m
+VT-301 Voltage transformer 220 kV
+LA-401 Surge arrester 220 kV, clearance 2.4 m

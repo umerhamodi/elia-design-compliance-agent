@@ -1,0 +1,7 @@
+tag,description,voltage_kv,current_a
+TRF-01,Power transformer,220,2000
+CB-101,Circuit breaker,220,3150
+DS-201,Disconnector,220,2000
+VT-301,Voltage transformer,220,
+LA-401,Surge arrester,220,
+CAP-701,Capacitor bank,110,600

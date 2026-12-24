@@ -1,0 +1,7 @@
+Elia-style design standard (synthetic excerpt for prototype)
+min_clearance: 3.0 m
+allowed voltage levels: 110 kV, 220 kV, 380 kV
+voltage_consistency: STD-4.2 Equipment ratings shall be consistent across all design documents.
+min_clearance_clause: STD-6.1 Minimum phase-to-earth clearance is 3.0 m at 220 kV.
+tagging: STD-3.1 Equipment tags shall follow one naming convention across disciplines.
+mandatory_fields: STD-3.3 Every equipment item shall state its voltage rating.
