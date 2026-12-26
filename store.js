@@ -197,13 +197,32 @@
     }
 
     /* ---- administrator only ---- */
+    function isToday(iso) {
+      if (!iso) return false;
+      var d = new Date(iso), t = new Date();
+      return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() &&
+        d.getDate() === t.getDate();
+    }
+    function activeToday(db, u) {
+      if (isToday(u.lastLoginAt)) return true;
+      return workspace(db, u.id).projects.some(function (p) {
+        return (p.checks || []).some(function (c) { return isToday(c.at); });
+      });
+    }
     function adminStats() {
       requireAdmin(); var db = load();
-      var projects = 0, checks = 0, documents = 0;
+      var projects = 0, checks = 0, documents = 0, signIns = 0, reports = 0, checksToday = 0;
       db.users.forEach(function (u) {
-        var x = usageOf(db, u); projects += x.projects; checks += x.checks; documents += x.documents;
+        var x = usageOf(db, u);
+        projects += x.projects; checks += x.checks; documents += x.documents;
+        signIns += x.logins || 0; reports += x.reportsExported || 0;
+        workspace(db, u.id).projects.forEach(function (p) {
+          (p.checks || []).forEach(function (c) { if (isToday(c.at)) checksToday++; });
+        });
       });
       return { users: db.users.length,
+        activeToday: db.users.filter(function (u) { return activeToday(db, u); }).length,
+        signIns: signIns, reports: reports, checksToday: checksToday,
         active: db.users.filter(function (u) { return u.status === 'active'; }).length,
         disabled: db.users.filter(function (u) { return u.status !== 'active'; }).length,
         admins: db.users.filter(function (u) { return u.role === 'admin'; }).length,
@@ -212,7 +231,7 @@
     function adminListUsers() {
       requireAdmin(); var db = load();
       return db.users.map(function (u) {
-        var p = publicUser(u); p.usage = usageOf(db, u); return p;
+        var p = publicUser(u); p.usage = usageOf(db, u); p.activeToday = activeToday(db, u); return p;
       }).sort(function (a, b) { return a.createdAt < b.createdAt ? -1 : 1; });
     }
     function adminSetStatus(userId, status) {

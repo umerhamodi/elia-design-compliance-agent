@@ -71,6 +71,15 @@ function memStorage() {
   await store.adminResetPassword(bilal.id, 'password-b9');
   assert.throws(() => store.adminDeleteUser(admin.id), /your own/);
   assert.throws(() => store.adminSetStatus(admin.id, 'disabled'), /your own/);
+  const stats = store.adminStats();
+  assert.strictEqual(stats.users, 3);
+  assert.ok(stats.activeToday >= 2, 'recent sign-ins count as active today');
+  assert.ok(stats.signIns >= 5, 'cumulative sign-ins are monitored');
+  assert.strictEqual(stats.projects, 2);
+  assert.strictEqual(stats.documents, 1);
+  assert.strictEqual(stats.checks, 0);
+  assert.strictEqual(stats.reports, 0);
+  assert.ok(store.adminListUsers().some(u => u.activeToday));
   store.adminDeleteUser(bilal.id);
   assert.strictEqual(store.adminStats().users, 2);
   store.logout();

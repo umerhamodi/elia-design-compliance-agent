@@ -21,11 +21,14 @@ Challenge 04 (Design Review & Compliance Agent).
   compliance checks, check history, expert-review decisions and exported
   reports are saved per profile. A signed-in user can only ever see and
   change their own projects.
-- **Administrator panel** — administrators see every profile on the device
-  with usage counts (projects, documents, checks, sign-ins, reports) and can
-  enable/disable accounts, change roles, reset passwords and delete accounts
-  (with their workspaces). Admins manage accounts; user documents stay inside
-  each user's workspace.
+- **Admin Login + monitoring dashboard** — the header has a dedicated
+  **Admin Login** button next to Login / Create Profile. After signing in,
+  administrators see total users, users active today, total sign-ins,
+  projects, checks (including checks today), documents and reports exported,
+  plus every profile on the device with its usage. They can enable/disable
+  accounts, change roles, reset passwords and delete accounts (with their
+  workspaces). Admins manage accounts; user documents stay inside each
+  user's workspace. Monitoring covers this browser/device only (see below).
 - **Glass interface** — frosted-glass panels, floating orbs and gradient
   lighting across the landing page, workspace, profile and admin panel.
 

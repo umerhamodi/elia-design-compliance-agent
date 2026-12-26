@@ -57,6 +57,8 @@ function renderNav(){
   const nav = $('navlinks');
   if(!me){
     nav.innerHTML = '<button type="button" class="nav-login" data-nav="login">Login</button>' +
+      '<button type="button" class="nav-admin" data-nav="admin-login" ' +
+      'aria-label="Administrator login">Admin Login</button>' +
       '<button type="button" class="nav-signup" data-nav="signup" ' +
       'aria-label="Sign up and create your profile">Create Profile</button>';
   } else {
@@ -71,6 +73,7 @@ function renderNav(){
   nav.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
     const t = b.dataset.nav;
     if(t==='login' || t==='signup'){ showAuth(t); }
+    else if(t==='admin-login'){ showAuth('admin'); }
     else if(t==='logout'){ store.logout(); me=null; projects=[]; project=null; result=null; render(); }
     else { pane = t; render(); window.scrollTo({top:0,behavior:'smooth'}); }
   });
@@ -78,11 +81,13 @@ function renderNav(){
 function showAuth(which){
   $('tab-login').classList.toggle('on', which==='login');
   $('tab-signup').classList.toggle('on', which==='signup');
+  $('tab-admin').classList.toggle('on', which==='admin');
   $('form-login').classList.toggle('hidden', which!=='login');
   $('form-signup').classList.toggle('hidden', which!=='signup');
+  $('form-admin').classList.toggle('hidden', which!=='admin');
   $('auth-error').style.display = 'none';
   $('auth').scrollIntoView({behavior:'smooth'});
-  const first = $(which==='signup' ? 'signup-name' : 'login-email');
+  const first = $(which==='signup' ? 'signup-name' : which==='admin' ? 'admin-password' : 'login-email');
   if(first) setTimeout(() => first.focus({preventScroll:true}), 450);
 }
 function authError(err){
@@ -99,9 +104,9 @@ function render(){
   $('pane-admin').classList.toggle('hidden', pane!=='admin');
   if(pane==='admin' && me.role==='admin'){
     $('app-kicker').textContent = 'Administrator';
-    $('app-title').textContent = 'Admin panel';
-    $('app-lede').textContent = 'Manage every profile on this device: activate, disable, ' +
-      'reset passwords, change roles, delete accounts and review usage.';
+    $('app-title').textContent = 'Admin monitoring dashboard';
+    $('app-lede').textContent = 'Monitor how many people use GridLint AI on this device, ' +
+      'review each profile and its usage, and manage accounts.';
     renderAdmin();
   } else if(pane==='profile'){
     $('app-kicker').textContent = 'Your profile';
@@ -278,8 +283,10 @@ function reportHtml(){
 function renderAdmin(){
   const s = store.adminStats();
   $('admin-cards').innerHTML = [
-    [s.users,'profiles'],[s.active,'active'],[s.disabled,'disabled'],[s.admins,'administrators'],
-    [s.projects,'projects'],[s.checks,'checks run'],[s.documents,'documents']
+    [s.users,'total users'],[s.activeToday,'active today'],[s.signIns,'total sign-ins'],
+    [s.projects,'projects'],[s.checks,'checks run'],[s.documents,'documents'],
+    [s.reports,'reports exported'],[s.checksToday,'checks today'],
+    [s.active,'active accounts'],[s.disabled,'disabled'],[s.admins,'administrators']
   ].map(([v,l])=>`<div class="card glass"><b>${v}</b><span>${l}</span></div>`).join('');
   const q = $('admin-search').value.trim().toLowerCase();
   const users = store.adminListUsers()
@@ -287,7 +294,7 @@ function renderAdmin(){
   $('admin-users').innerHTML = users.map(u => `
    <tr><td><b>${esc(u.name)}</b><br><span class="docmeta">${esc(u.email)}</span></td>
    <td><span class="badge ${u.role}">${u.role}</span></td>
-   <td><span class="badge ${u.status}">${u.status}</span></td>
+   <td><span class="badge ${u.status}">${u.status}</span>${u.activeToday ? '<br><span class="badge admin" style="margin-top:6px">active today</span>' : ''}</td>
    <td>${fmtDate(u.createdAt)}</td><td>${fmtDate(u.lastLoginAt)}</td>
    <td>${u.usage.projects} projects<br>${u.usage.documents} documents<br>
        ${u.usage.checks} checks · ${u.usage.logins||0} sign-ins<br>
@@ -329,6 +336,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('tab-login').onclick = () => showAuth('login');
   $('tab-signup').onclick = () => showAuth('signup');
+  $('tab-admin').onclick = () => showAuth('admin');
   $('cta-login').onclick = () => showAuth('login');
   $('cta-signup').onclick = () => showAuth('signup');
   $('form-login').onsubmit = async e => {
@@ -336,6 +344,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     try{
       me = await store.login($('login-email').value, $('login-password').value);
       pane = me.role==='admin' ? 'admin' : 'workspace';
+      refreshProjects(); render(); window.scrollTo({top:0});
+    }catch(err){ authError(err); }
+  };
+  $('form-admin').onsubmit = async e => {
+    e.preventDefault();
+    try{
+      const signedIn = await store.login($('admin-email').value, $('admin-password').value);
+      if(signedIn.role !== 'admin'){
+        store.logout();
+        throw new Error('This account is not an administrator. Use an admin account to open monitoring.');
+      }
+      me = signedIn; pane = 'admin';
+      $('admin-password').value = '';
       refreshProjects(); render(); window.scrollTo({top:0});
     }catch(err){ authError(err); }
   };

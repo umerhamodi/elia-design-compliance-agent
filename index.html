@@ -43,11 +43,15 @@ text-decoration:none;padding:8px 14px;border-radius:980px;transition:all .25s;wh
 background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.65);
 box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .navlinks button.nav-login:hover{background:rgba(255,255,255,.3);color:#fff}
+.navlinks button.nav-admin{color:#e9dcff;font-weight:800;font-size:15px;padding:11px 20px;
+background:rgba(162,89,255,.22);border:1.5px solid rgba(196,141,255,.8);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(125,63,242,.35)}
+.navlinks button.nav-admin:hover{background:rgba(162,89,255,.42);color:#fff;transform:translateY(-1px)}
 .navlinks button.nav-signup{color:#fff;font-weight:800;font-size:15px;padding:12px 24px;
 background:linear-gradient(92deg,#0071e3,#7d3ff2 60%,#ff6482);
 border:1.5px solid rgba(255,255,255,.55);box-shadow:0 10px 26px rgba(110,80,255,.5)}
 .navlinks button.nav-signup:hover{filter:brightness(1.14);color:#fff;transform:translateY(-1px)}
-.navlinks button.nav-login:focus-visible,.navlinks button.nav-signup:focus-visible{
+.navlinks button.nav-login:focus-visible,.navlinks button.nav-signup:focus-visible,.navlinks button.nav-admin:focus-visible{
 outline:3px solid #fff;outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .hero{padding:168px 0 54px;text-align:center}
@@ -160,6 +164,8 @@ th{color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.06
 .badge.admin{background:rgba(162,89,255,.35)}
 .badge.active{background:rgba(48,209,88,.25);color:#b9ffd0}
 .badge.disabled{background:rgba(255,69,58,.28);color:#ffc4c0}
+.monitor-note{margin-top:22px;padding:18px 22px;color:var(--muted);font-size:14px}
+.monitor-note b{color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:26px}
 .card{padding:22px;text-align:center}
 .card b{display:block;font-size:34px;letter-spacing:-.02em}
@@ -171,17 +177,22 @@ footer{margin-top:80px;padding:30px 0 46px;color:var(--faint);font-size:13px;
 display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.14)}
 label.filebtn{cursor:pointer}
 @media(max-width:900px){.authgrid,.layout{grid-template-columns:1fr}.side{position:static}}
-@media(max-width:640px){.panel{padding:24px}.finding{padding:24px 20px}.hero{padding-top:150px}
+@media(max-width:640px){.panel{padding:24px}.finding{padding:24px 20px}.hero{padding-top:190px}
 nav{top:10px;width:calc(100% - 16px);padding:7px 8px 7px 14px;gap:8px}
 nav .brand{font-size:15px}
 .navlinks{gap:7px}
 .navlinks button{padding:8px 10px;font-size:13px}
-.navlinks button.nav-login{font-size:14px;padding:10px 15px}
-.navlinks button.nav-signup{font-size:14px;padding:11px 16px}
+.navlinks{gap:6px}
+.navlinks button.nav-login{font-size:13px;padding:10px 12px}
+.navlinks button.nav-admin{font-size:13px;padding:10px 12px}
+.navlinks button.nav-signup{font-size:13px;padding:11px 13px}
 .navlinks .hidem{display:none}table{font-size:13px}}
+@media(max-width:560px){nav{flex-wrap:wrap;justify-content:center;border-radius:30px;padding:10px 12px}
+nav .brand{width:100%;text-align:center}.navlinks{margin:0 auto}}
 @media(max-width:380px){nav .brand{font-size:14px}
-.navlinks button.nav-login{padding:10px 12px}
-.navlinks button.nav-signup{padding:11px 13px}}
+.navlinks button.nav-login{padding:10px 10px}
+.navlinks button.nav-admin{padding:10px 10px}
+.navlinks button.nav-signup{padding:11px 11px}}
 @media print{nav,.hero,.toolbar,.review,footer,.side{display:none}}
 </style></head><body>
 <div class="bg"></div><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
@@ -189,6 +200,7 @@ nav .brand{font-size:15px}
 <div class="brand">GridLint <span>AI</span></div>
 <div class="navlinks" id="navlinks">
 <button type="button" class="nav-login" data-nav="login">Login</button>
+<button type="button" class="nav-admin" data-nav="admin-login" aria-label="Administrator login">Admin Login</button>
 <button type="button" class="nav-signup" data-nav="signup" aria-label="Sign up and create your profile">Create Profile</button>
 </div></nav>
 
@@ -227,7 +239,8 @@ profile, ready when you return. Only you see your work.</p>
 <section style="padding-top:10px" id="auth">
 <div class="panel glass" style="margin-top:0">
 <div class="tabs"><button id="tab-login" class="on">Sign in</button>
-<button id="tab-signup">Create profile</button></div>
+<button id="tab-signup">Create profile</button>
+<button id="tab-admin">Admin</button></div>
 <div class="error" id="auth-error" role="alert"></div>
 <form id="form-login">
 <div class="field"><label for="login-email">Email</label>
@@ -244,6 +257,15 @@ profile, ready when you return. Only you see your work.</p>
 <div class="field"><label for="signup-password">Password (8+ characters)</label>
 <input type="password" id="signup-password" autocomplete="new-password" required minlength="8" placeholder="Choose a password"></div>
 <button class="btn" type="submit" style="width:100%">Create profile &amp; open workspace</button>
+</form>
+<form id="form-admin" class="hidden">
+<div class="field"><label for="admin-email">Administrator email</label>
+<input type="email" id="admin-email" autocomplete="username" required value="admin@gridlint.local"></div>
+<div class="field"><label for="admin-password">Administrator password</label>
+<input type="password" id="admin-password" autocomplete="current-password" required placeholder="Administrator password"></div>
+<button class="btn" type="submit" style="width:100%">Open admin monitoring dashboard</button>
+<p style="color:var(--faint);font-size:13px;margin-top:14px">Administrator access only.
+Monitoring shows profiles and activity stored in this browser on this device.</p>
 </form>
 <p style="color:var(--faint);font-size:13px;margin-top:18px">Accounts and workspaces are stored
 in this browser on this device. Passwords are kept only as salted hashes.</p>
@@ -357,6 +379,7 @@ remembered in this project and suppressed in future runs.</p>
 
 <!-- admin -->
 <div id="pane-admin" class="hidden">
+<div class="monitor-note glass"><b>Usage monitoring.</b> These counts cover profiles and activity stored in this browser on this device only. People using GridLint AI on other devices or browsers are not included until a server database is connected.</div>
 <div class="cards" id="admin-cards"></div>
 <div class="panel glass">
 <div class="toolbar" style="margin-top:0">
@@ -375,5 +398,5 @@ A user's projects and documents stay inside that user's own workspace.</p>
 <span>Your workspace is stored in this browser, under your profile.</span></footer>
 <script src="engine.js"></script>
 <script src="store.js"></script>
-<script src="ui.js?v=20261227-auth-nav"></script>
+<script src="ui.js?v=20261227-admin-login"></script>
 </body></html>
