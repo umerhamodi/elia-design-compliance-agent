@@ -56,8 +56,9 @@ const fmtDate = iso => iso ? new Date(iso).toLocaleString(undefined,
 function renderNav(){
   const nav = $('navlinks');
   if(!me){
-    nav.innerHTML = '<button data-nav="login">Sign in</button>' +
-      '<button data-nav="signup">Create profile</button>';
+    nav.innerHTML = '<button type="button" class="nav-login" data-nav="login">Login</button>' +
+      '<button type="button" class="nav-signup" data-nav="signup" ' +
+      'aria-label="Sign up and create your profile">Create Profile</button>';
   } else {
     nav.innerHTML =
       `<span class="who hidem">${esc(me.name)}</span>` +
@@ -81,6 +82,8 @@ function showAuth(which){
   $('form-signup').classList.toggle('hidden', which!=='signup');
   $('auth-error').style.display = 'none';
   $('auth').scrollIntoView({behavior:'smooth'});
+  const first = $(which==='signup' ? 'signup-name' : 'login-email');
+  if(first) setTimeout(() => first.focus({preventScroll:true}), 450);
 }
 function authError(err){
   const el = $('auth-error'); el.textContent = err.message || String(err);
