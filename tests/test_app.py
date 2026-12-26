@@ -4,11 +4,11 @@ import app
 
 class EngineTest(unittest.TestCase):
     def setUp(self):
-        docs, std = app.demo_payload()
+        docs, std = app.starter_payload()
         self.r = app.run_checks(docs, std)
         self.rules = [f["rule"] for f in self.r["findings"]]
 
-    def test_demo_counts(self):
+    def test_starter_counts(self):
         self.assertEqual((self.r["entities_found"], self.r["mentions"]), (9, 16))
         self.assertEqual(len(self.r["findings"]), 10)
 
@@ -44,7 +44,7 @@ class EngineTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as t:
             json.dump(fb, t); app.FEEDBACK = t.name
         try:
-            docs, std = app.demo_payload()
+            docs, std = app.starter_payload()
             r = app.run_checks(docs, std)
             self.assertEqual(r["suppressed_count"], 1)
             self.assertNotIn("R2-CLEARANCE", [f["rule"] for f in r["findings"]])

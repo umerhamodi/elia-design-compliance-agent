@@ -1,4 +1,4 @@
-Elia-style design standard (synthetic excerpt for prototype)
+Elia-style design standard (starter excerpt)
 min_clearance: 3.0 m
 allowed voltage levels: 110 kV, 220 kV, 380 kV
 voltage_consistency: STD-4.2 Equipment ratings shall be consistent across all design documents.

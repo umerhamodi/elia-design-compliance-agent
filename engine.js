@@ -1,4 +1,4 @@
-/* GridLint AI compliance engine — shared by the live demo (browser) and Node tests.
+/* GridLint AI compliance engine — shared by the web app (browser) and Node tests.
    Deterministic, dependency-free. Mirrors the rule engine in app.py. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
