@@ -1,7 +1,58 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="GridLint AI checks engineering design documents against your standards and reports traceable findings with severity, clause and suggested fix. Create your profile and run your own compliance checks.">
-<title>GridLint AI — Design Review &amp; AI Compliance Agent</title>
+<title>GridLint AI — AI Design Review &amp; Engineering Compliance Checker</title>
+<meta name="description" content="GridLint AI checks engineering design documents against your standards and reports traceable compliance findings with severity, clause, suggested fix and exact source.">
+<meta name="keywords" content="GridLint AI, AI design review, engineering compliance, compliance checker, electrical design review, substation design, document checking, standards compliance, BOM checking, clearance check, AI compliance agent">
+<meta name="author" content="GridLint AI">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#070b1d">
+<link rel="canonical" href="https://umerhamodi.github.io/elia-design-compliance-agent/">
+<link rel="icon" href="og-image.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GridLint AI">
+<meta property="og:title" content="GridLint AI — Design Review, Checked by AI">
+<meta property="og:description" content="Upload engineering documents and standards. GridLint AI finds mismatches, clearance violations and BOM gaps with traceable, clause-linked findings.">
+<meta property="og:url" content="https://umerhamodi.github.io/elia-design-compliance-agent/">
+<meta property="og:image" content="https://umerhamodi.github.io/elia-design-compliance-agent/og-image.svg">
+<meta property="og:image:alt" content="GridLint AI design review and engineering compliance checker">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GridLint AI — Design Review, Checked by AI">
+<meta name="twitter:description" content="AI compliance checking for engineering design documents: traceable findings, standard clauses, suggested fixes and PDF/JSON/CSV reports.">
+<meta name="twitter:image" content="https://umerhamodi.github.io/elia-design-compliance-agent/og-image.svg">
+<meta name="twitter:image:alt" content="GridLint AI design review and engineering compliance checker">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GridLint AI",
+  "alternateName": "GridLint AI Design Review and AI Compliance Agent",
+  "url": "https://umerhamodi.github.io/elia-design-compliance-agent/",
+  "description": "GridLint AI checks engineering design documents against standards and reports traceable compliance findings with severity, clause, suggested fix and exact source.",
+  "applicationCategory": "BusinessApplication",
+  "applicationSubCategory": "Engineering design review and compliance checking",
+  "operatingSystem": "Web browser",
+  "browserRequirements": "Requires JavaScript and localStorage",
+  "image": "https://umerhamodi.github.io/elia-design-compliance-agent/og-image.svg",
+  "screenshot": "https://umerhamodi.github.io/elia-design-compliance-agent/screenshots/home.svg",
+  "author": { "@type": "Person", "name": "Muhammad Umer Mubarik" },
+  "featureList": [
+    "Engineering document compliance checking",
+    "Voltage and current mismatch detection",
+    "Clearance violation detection",
+    "Bill of materials consistency checking",
+    "Traceable findings with standard clause and suggested fix",
+    "Expert accept and reject learning",
+    "PDF, JSON and CSV report export",
+    "Per-user projects and workspace",
+    "Admin usage monitoring dashboard"
+  ],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 <style>
 :root{--ink:#f5f7ff;--muted:rgba(235,240,255,.72);--faint:rgba(235,240,255,.5);
 --glass:rgba(255,255,255,.09);--glass-strong:rgba(255,255,255,.14);
@@ -251,7 +302,7 @@ finding traceable to its exact source. Your projects stay in your own workspace.
 <div class="stat"><b>100%</b><span>traceable findings</span></div>
 <div class="stat"><b>3</b><span>report formats</span></div>
 </div></header>
-<main class="wrap">
+<div class="wrap">
 <div class="authgrid">
 <section style="padding-top:10px">
 <div class="kicker">Your workspace</div><h2>Your profile. Your projects. Your findings.</h2>
@@ -268,7 +319,7 @@ profile, ready when you return. Only you see your work.</p>
 <div class="feature glass"><h3>Reports you can share</h3>
 <p>Export every check as a PDF report, JSON or CSV with clause, suggested fix and source traceability.</p></div>
 </div></section>
-<section style="padding-top:10px" id="auth">
+<section style="padding-top:10px" id="auth" aria-label="Sign in, create profile or administrator login">
 <div class="panel glass" style="margin-top:0">
 <div class="tabs"><button id="tab-login" class="on">Sign in</button>
 <button id="tab-signup">Create profile</button>
@@ -303,11 +354,11 @@ Monitoring shows profiles and activity stored in this browser on this device.</p
 in this browser on this device. Passwords are kept only as salted hashes.</p>
 </div></section>
 </div>
-</main></div>
+</div></div>
 
 <!-- ======== signed-in workspace ======== -->
 <div id="view-app" class="hidden">
-<main class="wrap" style="padding-top:118px">
+<div class="wrap" style="padding-top:118px">
 <div class="kicker" id="app-kicker">Workspace</div>
 <h2 id="app-title">Your projects</h2>
 <p class="lede" id="app-lede"></p>
@@ -431,76 +482,82 @@ A user's projects and documents stay inside that user's own workspace.</p>
 <div class="panel glass"><h3 style="font-size:22px">Contact messages</h3>
 <p class="docmeta" style="margin-top:6px">Messages sent from the Connect form on this device.</p>
 <div class="history" id="admin-messages"></div></div></div>
-</main></div>
+</div></div>
 
 
 <!-- ======== public pages / sections ======== -->
-<main class="wrap">
-<section id="benefits">
-<div class="kicker">Benefits</div><h2>Website ka faida kya hai?</h2>
+<main class="wrap" id="main-content">
+<section id="benefits" aria-labelledby="benefits-title">
+<div class="kicker">Benefits</div><h2 id="benefits-title">Website ka faida kya hai?</h2>
 <p class="lede">GridLint AI design review ko manual, slow aur error-prone checking se
 nikaal kar ek traceable compliance workflow bana deta hai — taake maslay construction
 ya commissioning se pehle pakray jayein, baad mein nahi.</p>
+<figure style="margin-top:30px">
+<img src="screenshots/home.svg" width="1200" height="675" loading="lazy" decoding="async"
+alt="GridLint AI compliance check summary showing equipment tags, traced mentions, findings by severity and compliance score"
+style="width:100%;height:auto;border-radius:28px;border:1px solid var(--stroke)">
+<figcaption class="docmeta" style="margin-top:10px">GridLint AI check summary: tags traced across documents, findings ranked by severity, and an overall compliance score.</figcaption>
+</figure>
 <div class="pagegrid">
-<div class="pagecard glass"><h3>Catch costly errors early</h3>
+<article class="pagecard glass"><h3>Catch costly errors early</h3>
 <p>Voltage/current mismatches, clearance violations aur missing ratings design stage par
-hi samne aa jate hain, jab fix karna sab se sasta aur asaan hota hai.</p></div>
-<div class="pagecard glass"><h3>Every finding is traceable</h3>
+hi samne aa jate hain, jab fix karna sab se sasta aur asaan hota hai.</p></article>
+<article class="pagecard glass"><h3>Every finding is traceable</h3>
 <p>Har finding ke saath severity, standard clause, suggested fix aur exact source
-(document + line + text) milta hai — reviewer ko guess nahi karna padta.</p></div>
-<div class="pagecard glass"><h3>Consistency across documents</h3>
+(document + line + text) milta hai — reviewer ko guess nahi karna padta.</p></article>
+<article class="pagecard glass"><h3>Consistency across documents</h3>
 <p>Single-line diagram, equipment schedule aur BOM aapas mein compare hotay hain,
-taake ek document mein 220 kV aur dusre mein 110 kV jaisi inconsistencies chhup na saken.</p></div>
-<div class="pagecard glass"><h3>Your own private workspace</h3>
+taake ek document mein 220 kV aur dusre mein 110 kV jaisi inconsistencies chhup na saken.</p></article>
+<article class="pagecard glass"><h3>Your own private workspace</h3>
 <p>Profile banayein, projects aur documents apne workspace mein rakhein, aur check
-history ke saath wapas aakar wahin se continue karein jahan chhoda tha.</p></div>
-<div class="pagecard glass"><h3>Expert learning</h3>
+history ke saath wapas aakar wahin se continue karein jahan chhoda tha.</p></article>
+<article class="pagecard glass"><h3>Expert learning</h3>
 <p>Accept/Reject feedback se system aap ke project ke liye seekhta hai — rejected
-patterns dobara shor nahi machate, asal findings saaf nazar aate hain.</p></div>
-<div class="pagecard glass"><h3>Reports ready to share</h3>
+patterns dobara shor nahi machate, asal findings saaf nazar aate hain.</p></article>
+<article class="pagecard glass"><h3>Reports ready to share</h3>
 <p>PDF, JSON aur CSV reports team, client ya reviewer ke saath share karne ke liye
-tayyar — clause, fix aur traceability ke saath.</p></div>
-<div class="pagecard glass"><h3>Admin monitoring</h3>
+tayyar — clause, fix aur traceability ke saath.</p></article>
+<article class="pagecard glass"><h3>Admin monitoring</h3>
 <p>Administrator dekh sakta hai kitne log use kar rahe hain: total users, active today,
-sign-ins, projects, checks, documents aur reports — ek hi dashboard par.</p></div>
-<div class="pagecard glass"><h3>No installation needed</h3>
+sign-ins, projects, checks, documents aur reports — ek hi dashboard par.</p></article>
+<article class="pagecard glass"><h3>No installation needed</h3>
 <p>Browser mein kholein, profile banayein aur check chalain. Documents browser ke
-andar hi check hotay hain, kisi server par upload nahi hotay.</p></div>
+andar hi check hotay hain, kisi server par upload nahi hotay.</p></article>
 </div></section>
 
-<section id="how-to-use">
-<div class="kicker">Guide</div><h2>How to Use</h2>
+<section id="how-to-use" aria-labelledby="how-to-use-title">
+<div class="kicker">Guide</div><h2 id="how-to-use-title">How to Use</h2>
 <p class="lede">Pehli dafa use karne walon ke liye simple step-by-step guide —
 profile se report tak, chand minute mein.</p>
 <div class="steps">
-<div class="step glass"><h3>Create your profile</h3>
+<article class="step glass"><h3>Create your profile</h3>
 <p>Upar right side par <b>Create Profile</b> button dabayein, name, email aur password
-(8+ characters) dein. Pehle se account hai to <b>Login</b> karein.</p></div>
-<div class="step glass"><h3>Create a project</h3>
+(8+ characters) dein. Pehle se account hai to <b>Login</b> karein.</p></article>
+<article class="step glass"><h3>Create a project</h3>
 <p>Workspace mein project ka naam likh kar <b>Create project</b> karein, ya starter
-project se shuru karke pehle ek ready check dekh lein.</p></div>
-<div class="step glass"><h3>Add your documents</h3>
+project se shuru karke pehle ek ready check dekh lein.</p></article>
+<article class="step glass"><h3>Add your documents</h3>
 <p>Single-line diagrams, equipment schedules, specifications aur CSV BOM drag &amp; drop
-karein, files choose karein, ya text paste karke add karein.</p></div>
-<div class="step glass"><h3>Set the standard</h3>
+karein, files choose karein, ya text paste karke add karein.</p></article>
+<article class="step glass"><h3>Set the standard</h3>
 <p>Apni standards/rules paste ya upload karein — minimum clearance, allowed voltage
-levels aur clauses plain text ya JSON mein.</p></div>
-<div class="step glass"><h3>Run the compliance check</h3>
+levels aur clauses plain text ya JSON mein.</p></article>
+<article class="step glass"><h3>Run the compliance check</h3>
 <p><b>Run compliance check</b> dabayein. Findings severity ke hisaab se ranked aayenge,
-har ek ke saath clause, suggested fix aur source line.</p></div>
-<div class="step glass"><h3>Review findings</h3>
+har ek ke saath clause, suggested fix aur source line.</p></article>
+<article class="step glass"><h3>Review findings</h3>
 <p>Asal findings ko <b>Accept</b> karein aur jo applicable nahi unhein <b>Reject</b> —
-rejected patterns is project mein yaad rakhe jate hain.</p></div>
-<div class="step glass"><h3>Export your report</h3>
+rejected patterns is project mein yaad rakhe jate hain.</p></article>
+<article class="step glass"><h3>Export your report</h3>
 <p><b>Export PDF report</b>, JSON ya CSV download karke team ya client ke saath share
-karein. Check history project mein saved rehti hai.</p></div>
-<div class="step glass"><h3>Admin monitoring</h3>
+karein. Check history project mein saved rehti hai.</p></article>
+<article class="step glass"><h3>Admin monitoring</h3>
 <p>Administrator upar <b>Admin Login</b> se sign in karke users, activity aur usage
-dashboard par monitor kar sakta hai.</p></div>
+dashboard par monitor kar sakta hai.</p></article>
 </div></section>
 
-<section id="privacy">
-<div class="kicker">Privacy &amp; Policy</div><h2>Privacy &amp; Policy</h2>
+<section id="privacy" aria-labelledby="privacy-title">
+<div class="kicker">Privacy &amp; Policy</div><h2 id="privacy-title">Privacy &amp; Policy</h2>
 <p class="lede">Seedhi aur sach baat: is version mein koi server ya database nahi hai.
 Neeche wazeh likha hai ke aap ka data kahan rehta hai aur kya share hota hai.</p>
 <div class="policy glass">
@@ -540,8 +597,8 @@ projects khatam ho jate hain — pehle reports export kar lein agar zaroorat ho.
 wazeh tor par yahin bayan ki jayegi.</p>
 </div></section>
 
-<section id="connect">
-<div class="kicker">Connect</div><h2>Connect &amp; Community</h2>
+<section id="connect" aria-labelledby="connect-title">
+<div class="kicker">Connect</div><h2 id="connect-title">Connect &amp; Community</h2>
 <p class="lede">Sawal, feedback ya collaboration — message bhejein, community se juren,
 aur un logon ko dekhein jo directory mein khud shamil hue hain.</p>
 <div class="connectgrid">
@@ -565,7 +622,7 @@ placeholder="Write your message…"></textarea></div>
 device and shown in the admin dashboard. This form does not send email.</p>
 </form></div>
 <div>
-<div class="pagecard glass">
+<article class="pagecard glass">
 <h3>Community links</h3>
 <p>Project updates, issues aur discussion ke liye:</p>
 <div class="community-links">
@@ -573,7 +630,7 @@ device and shown in the admin dashboard. This form does not send email.</p>
 <span style="color:var(--ink);font-size:15px"><b>GitHub project</b><span>Code, issues and updates</span></span><b>Open →</b></a>
 <div class="community-link glass soon"><span style="color:var(--ink);font-size:15px"><b>Community forum</b><span>Discussion space for users</span></span><span class="badge">Coming soon</span></div>
 <div class="community-link glass soon"><span style="color:var(--ink);font-size:15px"><b>Chat community</b><span>Discord / Slack channel</span></span><span class="badge">Coming soon</span></div>
-</div></div>
+</div></article>
 <div class="pagecard glass" style="margin-top:20px">
 <h3>Community directory</h3>
 <p>Yeh log khud opt-in karke directory mein shamil hue hain. Apni profile se

@@ -58,6 +58,13 @@ That means, honestly:
   + Firestore, Supabase, or a small REST API with server-side sessions and
   per-user authorization — without changing the UI.
 
+## SEO
+
+Canonical URL, meta description/keywords, Open Graph and Twitter cards
+(`og-image.svg`), `robots.txt`, `sitemap.xml`, JSON-LD `SoftwareApplication`
+structured data, one semantic `<main>` landmark, labelled sections, a single
+`<h1>`, and descriptive image alt text are included for search and sharing.
+
 ## What works today
 
 - **Upload your own documents** — drag & drop or file picker, multiple files:
