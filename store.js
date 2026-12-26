@@ -52,6 +52,7 @@
   function publicUser(u) {
     return { id: u.id, name: u.name, email: u.email, role: u.role, status: u.status,
       createdAt: u.createdAt, lastLoginAt: u.lastLoginAt || null,
+      communityOptIn: !!u.communityOptIn, communityHeadline: u.communityHeadline || '',
       usage: Object.assign({}, u.usage) };
   }
 
@@ -59,9 +60,12 @@
     function load() {
       try {
         var db = JSON.parse(storage.getItem(DB_KEY));
-        if (db && Array.isArray(db.users) && db.workspaces) return db;
+        if (db && Array.isArray(db.users) && db.workspaces) {
+          if (!Array.isArray(db.contactMessages)) db.contactMessages = [];
+          return db;
+        }
       } catch (e) { /* fresh db */ }
-      return { users: [], workspaces: {} };
+      return { users: [], workspaces: {}, contactMessages: [] };
     }
     function save(db) { storage.setItem(DB_KEY, JSON.stringify(db)); }
     function workspace(db, userId) {
@@ -81,7 +85,7 @@
       if (!db.users.some(function (u) { return u.email === ADMIN_SEED.email; })) {
         var admin = { id: uid(), name: ADMIN_SEED.name, email: ADMIN_SEED.email,
           salt: ADMIN_SEED.salt, hash: ADMIN_SEED.hash, role: 'admin', status: 'active',
-          createdAt: now(), lastLoginAt: null,
+          createdAt: now(), lastLoginAt: null, communityOptIn: false, communityHeadline: '',
           usage: { logins: 0, reportsExported: 0 } };
         db.users.push(admin); workspace(db, admin.id); save(db);
       }
@@ -99,7 +103,8 @@
       var s = salt();
       var user = { id: uid(), name: name, email: email, salt: s,
         hash: await hashPassword(s, password), role: 'user', status: 'active',
-        createdAt: now(), lastLoginAt: null, usage: { logins: 0, reportsExported: 0 } };
+        createdAt: now(), lastLoginAt: null, communityOptIn: false, communityHeadline: '',
+        usage: { logins: 0, reportsExported: 0 } };
       db.users.push(user); workspace(db, user.id); save(db);
       return startSession(db, user);
     }
@@ -153,11 +158,48 @@
       user.salt = salt(); user.hash = await hashPassword(user.salt, newPassword); save(db);
       return true;
     }
-    function updateProfile(name) {
+    function updateProfile(name, community) {
       var me = requireUser(), db = load(), user = findUser(db, me.id);
       name = String(name || '').trim();
       if (name.length < 2) throw new Error('Please enter your name.');
-      user.name = name; save(db); return publicUser(user);
+      user.name = name;
+      if (community) {
+        user.communityOptIn = !!community.optIn;
+        user.communityHeadline = String(community.headline || '').trim().slice(0, 90);
+      }
+      save(db); return publicUser(user);
+    }
+    /* ---- connect / community (opt-in directory + local contact form) ---- */
+    function communityDirectory() {
+      var db = load();
+      return db.users
+        .filter(function (u) { return u.communityOptIn && u.status === 'active'; })
+        .map(function (u) {
+          return { name: u.name, headline: u.communityHeadline || '',
+            role: u.role, joinedAt: u.createdAt };
+        })
+        .sort(function (a, b) { return a.joinedAt < b.joinedAt ? -1 : 1; });
+    }
+    function submitContactMessage(input) {
+      input = input || {};
+      var name = String(input.name || '').trim();
+      var email = cleanEmail(input.email);
+      var topic = String(input.topic || 'General question').trim().slice(0, 60);
+      var message = String(input.message || '').trim();
+      if (name.length < 2) throw new Error('Please enter your name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        throw new Error('Please enter a valid email address.');
+      if (message.length < 5) throw new Error('Please write a short message.');
+      var db = load();
+      var entry = { id: uid(), name: name, email: email, topic: topic,
+        message: message.slice(0, 2000), at: now() };
+      db.contactMessages.unshift(entry);
+      if (db.contactMessages.length > 200) db.contactMessages = db.contactMessages.slice(0, 200);
+      save(db); return entry;
+    }
+    function adminContactMessages() {
+      requireAdmin(); var db = load();
+      return JSON.parse(JSON.stringify(db.contactMessages || []));
     }
 
     /* ---- own workspace only: every call is scoped to the signed-in user ---- */
@@ -223,6 +265,7 @@
       return { users: db.users.length,
         activeToday: db.users.filter(function (u) { return activeToday(db, u); }).length,
         signIns: signIns, reports: reports, checksToday: checksToday,
+        contactMessages: (db.contactMessages || []).length,
         active: db.users.filter(function (u) { return u.status === 'active'; }).length,
         disabled: db.users.filter(function (u) { return u.status !== 'active'; }).length,
         admins: db.users.filter(function (u) { return u.role === 'admin'; }).length,
@@ -268,6 +311,8 @@
       currentUser: currentUser, changePassword: changePassword, updateProfile: updateProfile,
       myProjects: myProjects, createProject: createProject, saveProject: saveProject,
       deleteProject: deleteProject, recordExport: recordExport, myUsage: myUsage,
+      communityDirectory: communityDirectory, submitContactMessage: submitContactMessage,
+      adminContactMessages: adminContactMessages,
       adminStats: adminStats, adminListUsers: adminListUsers, adminSetStatus: adminSetStatus,
       adminSetRole: adminSetRole, adminResetPassword: adminResetPassword,
       adminDeleteUser: adminDeleteUser };

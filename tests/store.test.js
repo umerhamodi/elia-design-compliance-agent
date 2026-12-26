@@ -85,6 +85,30 @@ function memStorage() {
   store.logout();
   await assert.rejects(() => store.login('bilal@example.com', 'password-b9'));
 
+  // community directory is opt-in only and never exposes email
+  await store.login('aisha@example.com', 'password-a2');
+  assert.strictEqual(store.communityDirectory().length, 0);
+  store.updateProfile('Aisha Khan', { optIn: true, headline: 'Substation design engineer' });
+  const directory = store.communityDirectory();
+  assert.strictEqual(directory.length, 1);
+  assert.strictEqual(directory[0].name, 'Aisha Khan');
+  assert.strictEqual(directory[0].headline, 'Substation design engineer');
+  assert.ok(!('email' in directory[0]));
+  store.updateProfile('Aisha Khan', { optIn: false, headline: '' });
+  assert.strictEqual(store.communityDirectory().length, 0);
+
+  // contact form messages are stored locally and visible to admin only
+  store.logout();
+  const msg = store.submitContactMessage({ name: 'Visitor One',
+    email: 'visitor@example.com', topic: 'Feedback', message: 'Great compliance tool!' });
+  assert.ok(msg.id);
+  assert.throws(() => store.submitContactMessage({ name: 'V', email: 'bad', message: 'hi' }));
+  assert.throws(() => store.adminContactMessages(), /sign in|Administrator/);
+  await store.login('aisha@example.com', 'password-a2');
+  assert.strictEqual(store.adminContactMessages().length, 1);
+  assert.strictEqual(store.adminStats().contactMessages, 1);
+  store.logout();
+
   // session persists across store instances on the same storage
   await store.login('aisha@example.com', 'password-a2');
   const reopened = createStore(storage);

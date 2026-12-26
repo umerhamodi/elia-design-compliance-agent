@@ -53,16 +53,20 @@ const fmtDate = iso => iso ? new Date(iso).toLocaleString(undefined,
   {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
 
 /* ---------------- navigation / views ---------------- */
+const SECTION_LINKS =
+  '<a href="#benefits">Benefits</a><a href="#how-to-use">How to Use</a>' +
+  '<a href="#privacy">Privacy</a><a href="#connect">Connect</a>';
 function renderNav(){
   const nav = $('navlinks');
   if(!me){
-    nav.innerHTML = '<button type="button" class="nav-login" data-nav="login">Login</button>' +
+    nav.innerHTML = SECTION_LINKS +
+      '<button type="button" class="nav-login" data-nav="login">Login</button>' +
       '<button type="button" class="nav-admin" data-nav="admin-login" ' +
       'aria-label="Administrator login">Admin Login</button>' +
       '<button type="button" class="nav-signup" data-nav="signup" ' +
       'aria-label="Sign up and create your profile">Create Profile</button>';
   } else {
-    nav.innerHTML =
+    nav.innerHTML = SECTION_LINKS +
       `<span class="who hidem">${esc(me.name)}</span>` +
       (me.role==='admin' ? '<span class="badge admin">Admin</span>' : '') +
       '<button data-nav="workspace">My workspace</button>' +
@@ -115,6 +119,8 @@ function render(){
     $('profile-name').value = me.name;
     $('profile-email').value = me.email;
     $('profile-role').value = me.role === 'admin' ? 'Administrator' : 'User';
+    $('profile-headline').value = me.communityHeadline || '';
+    $('profile-community').checked = !!me.communityOptIn;
   } else {
     pane = 'workspace';
     $('app-kicker').textContent = 'Workspace';
@@ -286,7 +292,8 @@ function renderAdmin(){
     [s.users,'total users'],[s.activeToday,'active today'],[s.signIns,'total sign-ins'],
     [s.projects,'projects'],[s.checks,'checks run'],[s.documents,'documents'],
     [s.reports,'reports exported'],[s.checksToday,'checks today'],
-    [s.active,'active accounts'],[s.disabled,'disabled'],[s.admins,'administrators']
+    [s.contactMessages||0,'contact messages'],[s.active,'active accounts'],
+    [s.disabled,'disabled'],[s.admins,'administrators']
   ].map(([v,l])=>`<div class="card glass"><b>${v}</b><span>${l}</span></div>`).join('');
   const q = $('admin-search').value.trim().toLowerCase();
   const users = store.adminListUsers()
@@ -307,6 +314,10 @@ function renderAdmin(){
      <button class="chip" data-admin="delete" data-id="${u.id}">Delete</button>`}
    </div></td></tr>`).join('')
    || '<tr><td colspan="7" class="docmeta">No profiles match your search.</td></tr>';
+  const messages = store.adminContactMessages();
+  $('admin-messages').innerHTML = messages.length ? messages.map(m => `
+    <div><b>${esc(m.topic)}</b> · ${esc(m.name)} (${esc(m.email)}) · ${fmtDate(m.at)}<br>${esc(m.message)}</div>`).join('')
+    : '<div>No contact messages yet on this device.</div>';
   document.querySelectorAll('[data-admin]').forEach(b => b.onclick = async () => {
     const id = b.dataset.id, action = b.dataset.admin;
     const target = store.adminListUsers().find(u => u.id === id);
@@ -327,12 +338,21 @@ function renderAdmin(){
   });
 }
 
+/* ---------------- connect / community ---------------- */
+function renderDirectory(){
+  const people = store.communityDirectory();
+  $('directory').innerHTML = people.length ? people.map(person => `
+    <div><b>${esc(person.name)}${person.role==='admin' ? ' · Admin' : ''}</b>
+    <span>${esc(person.headline || 'GridLint AI community member')} · joined ${fmtDate(person.joinedAt)}</span></div>`).join('')
+    : '<div><b>No one listed yet</b><span>Create a profile and opt in from your profile page to appear here.</span></div>';
+}
+
 /* ---------------- wiring ---------------- */
 document.addEventListener('DOMContentLoaded', async () => {
   await store.init();
   me = store.currentUser();
   if(me){ pane = me.role==='admin' ? 'admin' : 'workspace'; refreshProjects(); }
-  render();
+  render(); renderDirectory();
 
   $('tab-login').onclick = () => showAuth('login');
   $('tab-signup').onclick = () => showAuth('signup');
@@ -436,7 +456,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('btn-save-profile').onclick = () => {
     try{
-      me = store.updateProfile($('profile-name').value);
+      me = store.updateProfile($('profile-name').value,
+        { optIn: $('profile-community').checked, headline: $('profile-headline').value });
+      renderDirectory();
       $('profile-error').style.display='none';
       $('profile-ok').textContent = 'Profile saved.';
       $('profile-ok').style.display='block'; renderNav();
@@ -457,6 +479,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('profile-ok').style.display='none';
       $('profile-error').textContent = err.message;
       $('profile-error').style.display='block';
+    }
+  };
+  $('form-contact').onsubmit = e => {
+    e.preventDefault();
+    try{
+      store.submitContactMessage({ name: $('contact-name').value,
+        email: $('contact-email').value, topic: $('contact-topic').value,
+        message: $('contact-message').value });
+      $('contact-error').style.display='none';
+      $('contact-ok').textContent = 'Message saved. The administrator can see it in the monitoring dashboard on this device.';
+      $('contact-ok').style.display='block';
+      $('contact-message').value='';
+    }catch(err){
+      $('contact-ok').style.display='none';
+      $('contact-error').textContent = err.message;
+      $('contact-error').style.display='block';
     }
   };
   $('admin-search').oninput = renderAdmin;

@@ -29,6 +29,12 @@ Challenge 04 (Design Review & Compliance Agent).
   accounts, change roles, reset passwords and delete accounts (with their
   workspaces). Admins manage accounts; user documents stay inside each
   user's workspace. Monitoring covers this browser/device only (see below).
+- **Benefits, How to Use, Privacy & Policy, Connect** — public sections linked
+  from the header and footer: what the website is good for, a step-by-step
+  guide, an honest privacy policy for the local-storage model, and a Connect
+  section with a local contact form (messages appear in the admin dashboard),
+  community links, and an opt-in community directory (name + headline only,
+  never email).
 - **Glass interface** — frosted-glass panels, floating orbs and gradient
   lighting across the landing page, workspace, profile and admin panel.
 
