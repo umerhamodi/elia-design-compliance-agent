@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Design Review & AI Compliance Agent - working prototype.
+"""GridLint AI - Design Review & AI Compliance Agent.
 Stdlib only. Run: python app.py  -> http://localhost:8765
+Serves the same UI as the live demo (index.html + engine.js + ui.js)
+plus a JSON API mirroring the browser engine.
 """
 import json, re, os, hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -32,7 +34,8 @@ def parse_standards(text):
         pass
     m = re.search(r"min(?:imum)?[ _-]*clearance[^0-9]*(\d+(?:\.\d+)?)", text, re.I)
     if m: std["min_clearance_m"] = float(m.group(1))
-    vs = [float(v) for v in re.findall(r"(\d+(?:\.\d+)?)\s*kV", text)]
+    allowed = " ".join(l for l in text.splitlines() if "allowed" in l.lower())
+    vs = [float(v) for v in re.findall(r"(\d+(?:\.\d+)?)\s*kV", allowed)]
     if vs: std["allowed_voltages_kv"] = sorted(set(vs))
     for line in text.splitlines():
         m = re.match(r"\s*([\w.]+)\s*[:=]\s*(.+)", line)
@@ -40,14 +43,37 @@ def parse_standards(text):
     return std
 
 def extract(docs):
-    """docs: [{name, text}] -> entities with traceability (doc, line)."""
+    """docs: [{name, text}] -> entities with traceability (doc, line).
+    CSV BOMs: voltage_kv / current_a / clearance_m columns are read by header."""
+    import csv, io
     entities = []
     for doc in docs:
-        for i, line in enumerate(doc["text"].splitlines(), 1):
-            for eid in EQUIP_RE.findall(line):
-                volts = [float(v) for v in VOLT_RE.findall(line)]
-                clears = [float(c) for c in CLEAR_RE.findall(line)]
-                currents = [float(c) for c in CURRENT_RE.findall(line)]
+        lines = doc["text"].splitlines()
+        header = None
+        if doc["name"].lower().endswith(".csv") and lines:
+            h = [c.strip().lower() for c in next(csv.reader(io.StringIO(lines[0])))]
+            if any(k in c for c in h for k in ("tag", "voltage", "current", "clearance")):
+                header = h
+        for i, line in enumerate(lines, 1):
+            if header and i == 1:
+                continue
+            tags = EQUIP_RE.findall(line)
+            if not tags:
+                continue
+            volts = [float(v) for v in VOLT_RE.findall(line)]
+            clears = [float(c) for c in CLEAR_RE.findall(line)]
+            currents = [float(c) for c in CURRENT_RE.findall(line)]
+            if header:
+                cells = next(csv.reader(io.StringIO(line)))
+                for col, cell in zip(header, cells):
+                    try:
+                        v = float(cell)
+                    except (TypeError, ValueError):
+                        continue
+                    if "voltage" in col and not volts: volts = [v]
+                    if "current" in col and not currents: currents = [v]
+                    if "clearance" in col and not clears: clears = [v]
+            for eid in tags:
                 entities.append({"id": eid, "doc": doc["name"], "line": i,
                                  "text": line.strip(), "voltages": volts,
                                  "clearances": clears, "currents": currents})
@@ -81,21 +107,25 @@ def run_checks(docs, standards_text):
                 f"Confirm correct rating for {eid} and align all documents to it.",
                 [src(e) for v in volts.values() for e in v[:1]]))
 
-    # R2 clearance below standard
+    # R2 clearance below standard (deduped per tag + value)
+    seen = set()
     for e in entities:
         for c in e["clearances"]:
-            if c < std["min_clearance_m"]:
+            if c < std["min_clearance_m"] and (e["id"], c) not in seen:
+                seen.add((e["id"], c))
                 findings.append(finding("R2-CLEARANCE", "Critical",
                     f"{e['id']}: clearance {c} m below minimum {std['min_clearance_m']} m",
                     "Electrical safety clearance does not meet the standard.",
-                    std["clauses"].get("min_clearance", f"STD-6.1 Minimum clearance {std['min_clearance_m']} m."),
+                    std["clauses"].get("min_clearance_clause", std["clauses"].get("clearance_clause", f"STD-6.1 Minimum clearance is {std['min_clearance_m']} m.")),
                     f"Increase clearance to at least {std['min_clearance_m']} m or redesign layout.",
                     [src(e)]))
 
-    # R3 voltage not in allowed set
+    # R3 voltage not in allowed set (deduped per tag + value)
+    seen = set()
     for e in entities:
         for v in e["voltages"]:
-            if std["allowed_voltages_kv"] and v not in std["allowed_voltages_kv"]:
+            if std["allowed_voltages_kv"] and v not in std["allowed_voltages_kv"] and (e["id"], v) not in seen:
+                seen.add((e["id"], v))
                 findings.append(finding("R3-NONSTANDARD-VOLTAGE", "Medium",
                     f"{e['id']}: {v} kV is not a standard voltage level",
                     f"Allowed levels: {std['allowed_voltages_kv']} kV.",
@@ -183,9 +213,13 @@ def run_checks(docs, standards_text):
             hidden += 1; continue
         kept.append(f)
     order = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
-    kept.sort(key=lambda f: order.get(f["severity"], 9))
+    kept.sort(key=lambda f: (order.get(f["severity"], 9), f["title"]))
+    counts = {k: sum(1 for f in kept if f["severity"] == k) for k in order}
+    penalty = counts["Critical"] * 25 + counts["High"] * 12 + counts["Medium"] * 5 + counts["Low"] * 2
     return {"standards": std, "entities_found": len(by_id),
-            "mentions": len(entities), "findings": kept, "suppressed_count": hidden}
+            "mentions": len(entities), "documents": [d["name"] for d in docs],
+            "findings": kept, "severity_counts": counts,
+            "compliance_score": max(0, 100 - penalty), "suppressed_count": hidden}
 
 def demo_payload():
     docs = []
@@ -393,8 +427,15 @@ class H(BaseHTTPRequestHandler):
         elif self.path == "/api/health":
             self._json({"status": "ok"})
         else:
-            body = HTML.encode(); self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            name = {"/": "index.html", "/index.html": "index.html",
+                    "/engine.js": "engine.js", "/ui.js": "ui.js"}.get(self.path.split("?")[0])
+            path = os.path.join(BASE, name) if name else None
+            if path and os.path.isfile(path):
+                with open(path, "rb") as f: body = f.read()
+                ctype = "text/javascript" if name.endswith(".js") else "text/html; charset=utf-8"
+            else:
+                body = HTML.encode(); ctype = "text/html; charset=utf-8"
+            self.send_response(200); self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body))); self.end_headers()
             self.wfile.write(body)
     def do_POST(self):
